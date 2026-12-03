@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Flight Ticket Booking</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="booking-container">
+
+    <header>
+        <div class="logo">✈ SKY WINGS</div>
+        <h1>Flight Ticket Booking</h1>
+        <p>Book your journey with comfort and confidence</p>
+    </header>
+
+    <form id="bookingForm">
+
+        <h2>Passenger & Travel Details</h2>
+
+        <div class="trip-type">
+            <label>
+                <input type="radio" name="trip"
+                       value="One Way" checked>
+                One Way
+            </label>
+
+            <label>
+                <input type="radio" name="trip"
+                       value="Round Trip">
+                Round Trip
+            </label>
+        </div>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="name">Passenger Name</label>
+                <input type="text" id="name"
+                       name="name"
+                       placeholder="Enter full name"
+                       pattern="[A-Za-z ]{3,50}"
+                       title="Enter at least 3 letters"
+                       minlength="3"
+                       maxlength="50"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email"
+                       name="email"
+                       placeholder="example@gmail.com"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Mobile Number</label>
+                <input type="tel" id="phone"
+                       name="phone"
+                       placeholder="10-digit mobile number"
+                       pattern="[0-9]{10}"
+                       maxlength="10"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender" required>
+                    <option value="">Select Gender</option>
+                    <option>Male</option>
+                    <option>Female</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="from">From</label>
+                <select id="from" name="from" required>
+                    <option value="">Departure City</option>
+                    <option>Chennai</option>
+                    <option>Bangalore</option>
+                    <option>Delhi</option>
+                    <option>Mumbai</option>
+                    <option>Hyderabad</option>
+                    <option>Kolkata</option>
+                    <option>Kochi</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="to">To</label>
+                <select id="to" name="to" required>
+                    <option value="">Destination City</option>
+                    <option>Chennai</option>
+                    <option>Bangalore</option>
+                    <option>Delhi</option>
+                    <option>Mumbai</option>
+                    <option>Hyderabad</option>
+                    <option>Kolkata</option>
+                    <option>Kochi</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="departure">Departure Date</label>
+                <input type="date" id="departure"
+                       name="departure" required>
+            </div>
+
+            <div class="form-group">
+                <label for="return">Return Date</label>
+                <input type="date" id="return"
+                       name="return">
+            </div>
+
+            <div class="form-group">
+                <label for="passengers">Passengers</label>
+                <input type="number" id="passengers"
+                       name="passengers"
+                       min="1" max="9" value="1" required>
+            </div>
+
+            <div class="form-group">
+                <label for="class">Travel Class</label>
+                <select id="class" name="class" required>
+                    <option value="">Select Class</option>
+                    <option>Economy</option>
+                    <option>Premium Economy</option>
+                    <option>Business Class</option>
+                    <option>First Class</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="form-group">
+            <label for="requests">Special Requests</label>
+            <textarea id="requests" name="requests"
+                      rows="3"
+                      placeholder="Enter any special requirements..."></textarea>
+        </div>
+
+        <div class="terms">
+            <input type="checkbox" id="terms"
+                   name="terms" required>
+            <label for="terms">
+                I agree to the terms and conditions.
+            </label>
+        </div>
+
+        <div class="buttons">
+            <button type="submit" class="submit-btn">
+                Book Flight
+            </button>
+
+            <button type="reset" class="reset-btn">
+                Reset
+            </button>
+        </div>
+
+        <p id="message" aria-live="polite"></p>
+
+    </form>
+
+    <footer>
+        © 2026 SKY WINGS | Flight Booking System
+    </footer>
+
+</div>
+
+<script>
+    const form = document.getElementById("bookingForm");
+    const tripOptions = document.querySelectorAll(
+        'input[name="trip"]'
+    );
+    const returnDate = document.getElementById("return");
+    const departureDate = document.getElementById("departure");
+    const message = document.getElementById("message");
+
+    const today = new Date();
+    const localToday = new Date(
+        today.getTime() - today.getTimezoneOffset() * 60000
+    ).toISOString().split("T")[0];
+
+    departureDate.min = localToday;
+    returnDate.min = localToday;
+
+    departureDate.addEventListener("change", function () {
+        returnDate.min = this.value || localToday;
+
+        if (returnDate.value && returnDate.value < this.value) {
+            returnDate.value = "";
+        }
+    });
+
+    function updateReturnRequirement() {
+        const roundTrip = document.querySelector(
+            'input[name="trip"]:checked'
+        ).value === "Round Trip";
+
+        returnDate.required = roundTrip;
+        returnDate.disabled = !roundTrip;
+
+        if (!roundTrip) {
+            returnDate.value = "";
+        }
+    }
+
+    tripOptions.forEach(option => {
+        option.addEventListener("change", updateReturnRequirement);
+    });
+
+    updateReturnRequirement();
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const from = document.getElementById("from").value;
+        const to = document.getElementById("to").value;
+
+        if (from === to) {
+            message.style.color = "red";
+            message.textContent =
+                "Departure and destination cities must be different.";
+            return;
+        }
+
+        message.style.color = "green";
+        message.textContent =
+            "Booking details submitted successfully!";
+
+        form.reset();
+        updateReturnRequirement();
+        departureDate.min = localToday;
+        returnDate.min = localToday;
+    });
+
+    form.addEventListener("reset", function () {
+        message.textContent = "";
+    });
+</script>
+
+</body>
+</html>
